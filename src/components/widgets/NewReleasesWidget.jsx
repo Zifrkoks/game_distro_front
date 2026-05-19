@@ -10,7 +10,7 @@ const NewReleasesWidget = ({ products }) => {
 
   return (
     <VStack align="stretch" bg="rgba(26, 32, 40, 1)" p={4} borderRadius="xl" spacing={3}>
-      <Text fontSize="xl" fontWeight="bold" color="white">🔥 Новинки</Text>
+      <Text fontSize="xl" fontWeight="bold" color="white"> Новинки</Text>
       {latest.map((product) => (
         <HStack key={product.id} spacing={3}>
           <Image src={`http://localhost:8013/${product.picture_url}`} boxSize="50px" borderRadius="md" objectFit="cover" />

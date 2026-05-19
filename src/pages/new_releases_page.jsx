@@ -27,7 +27,7 @@ const NewReleasesPage = observer(() => {
     <VStack width="100%" minHeight="100vh" bg="rgba(18,18,18,1)" spacing={0}>
       <Header />
       <VStack width="100%" mt="80px" px={4} pb={8}>
-        <Text color="white" fontSize="2xl" fontWeight="bold" mb={4}>🔥 Все новинки</Text>
+        <Text color="white" fontSize="2xl" fontWeight="bold" mb={4}> Все новинки</Text>
         {loading ? (
           <Spinner color="white" />
         ) : products.length === 0 ? (
