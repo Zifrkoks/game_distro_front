@@ -71,7 +71,7 @@ const CartProductCard = observer(({ obj }) => {
       gap={0}
     >
       <Image
-        src={`http://212.41.9.251:8013/${obj?.picture_url}`}
+        src={`http://localhost:8013/${obj?.picture_url}`}
         height={"100px"}
         borderTopRadius={"6px"}
       />

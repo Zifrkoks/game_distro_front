@@ -165,7 +165,14 @@ class userStore {
     }
     return response.ok;
   };
-
+  
+  logout = () => {
+    this.auth_token = "";
+    this.user_info = {};
+    this.cart = [];
+    this.boughts = [];
+    Cookies.remove("auth_token");
+  };
   getCart = async (token) => {
     const response = await fetch(`${base_url}/products/cart`, {
       method: "GET",
@@ -249,8 +256,8 @@ class userStore {
     );
   };
   getCardNumber = ()=>{
-    if (userStore.user_info?.cards?.length != 0)
-      return userStore.user_info?.cards[0]?.number
+    if (this.user_info?.cards?.length != 0)
+      return this.user_info?.cards[0]?.number
     else
       return "" 
   }

@@ -117,14 +117,14 @@ const ModalEditProduct = observer(({ obj = {} }) => {
           <Formik
             initialValues={{
               name: obj?.name,
-              genre: obj?.genre.split(","),
+              category: obj?.category.split(","),
               description: obj?.description,
               price: obj?.price,
               discount: obj?.discount,
             }}
             validationSchema={Yup.object({
               name: Yup.string().required("Обязательное поле"),
-              genre: Yup.array().min(1, "Выберите хотя бы одно поле"),
+              category: Yup.array().min(1, "Выберите хотя бы одно поле"),
               description: Yup.string().required("Обязательное поле"),
               price: Yup.number().required("Обязательное поле"),
               discount: Yup.number()
@@ -178,20 +178,20 @@ const ModalEditProduct = observer(({ obj = {} }) => {
                       {errors.name}
                     </FormErrorMessage>
                   </FormControl>
-                  <FormControl isInvalid={errors.genre && touched.genre}>
+                  <FormControl isInvalid={errors.category && touched.category}>
                     <Text fontWeight={"500"} color={"rgba(248, 250, 252, 1)"}>
-                      Жанр
+                      Категория
                     </Text>
                     <CheckboxGroup
-                      onChange={(e) => setFieldValue("genre", e)}
-                      value={values?.genre}
+                      onChange={(e) => setFieldValue("category", e)}
+                      value={values?.category}
                     >
                       <VStack
                         align={"flex-start"}
                         color={"white"}
                         marginTop={"10px"}
                       >
-                        {pageStore.genre?.sort()?.map((item, index) => (
+                        {pageStore.category?.sort()?.map((item, index) => (
                           <Checkbox value={item} key={index}>
                             {item}
                           </Checkbox>
@@ -253,7 +253,7 @@ const ModalEditProduct = observer(({ obj = {} }) => {
                       {errors.price}
                     </FormErrorMessage>
                     <Text color={"white"} fontSize={"12px"} marginTop={"2px"}>
-                      Если игра бесплатная, то ставь 0
+                      Если товар бесплатный, то ставь 0
                     </Text>
                   </FormControl>
                   <FormControl isInvalid={errors.discount && touched.discount}>

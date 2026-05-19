@@ -20,6 +20,7 @@ import { observer } from "mobx-react-lite";
 import { useStores } from "../store/store_context";
 import { useNavigate } from "react-router-dom";
 
+import ModalIncreaseBalance from "./modal_increase_balance"
 const Cart = observer(({ isBuy, router }) => {
   const navigate = useNavigate();
 
@@ -51,16 +52,6 @@ const Cart = observer(({ isBuy, router }) => {
 
   return (
     <>
-      <Image
-        src={cartIcon}
-        cursor={"pointer"}
-        onMouseOver={(e) => (e.currentTarget.src = cartActiveIcon)}
-        onMouseOut={(e) => (e.currentTarget.src = cartIcon)}
-        onClick={() => {
-          pageStore.updateOpenCart(!pageStore.is_open_cart);
-          pageStore.updateOpenProfile(false);
-        }}
-      />
       <HStack
         bg={"rgba(0,0,0,0)"}
         position={"fixed"}
@@ -232,6 +223,7 @@ const Cart = observer(({ isBuy, router }) => {
                 Корзина пуста
               </Text>
             )}
+            <ModalIncreaseBalance />
           </VStack>
         </VStack>
       </HStack>

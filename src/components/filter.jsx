@@ -19,16 +19,16 @@ const Filter = observer(() => {
 
   const { pageStore } = useStores();
 
-  const getUniqueGenres = (products) => {
-    let allGenres = "";
+  const getUniquecategorys = (products) => {
+    let allcategorys = "";
     if (products?.length > 0) {
-      allGenres = products?.flatMap((product) => product?.genre?.split(","));
+      allcategorys = products?.flatMap((product) => product?.category?.split(","));
     }
 
-    return [...new Set(allGenres)];
+    return [...new Set(allcategorys)];
   };
 
-  const uniqueGenres = getUniqueGenres(pageStore.all_products);
+  const uniquecategorys = getUniquecategorys(pageStore.all_products);
 
   const getUniqueProducer = (products) => {
     let allProducer = "";
@@ -154,7 +154,7 @@ const Filter = observer(() => {
                   textAlign={"left"}
                   width={"max-content"}
                 >
-                  Категория игры
+                  Категория товара
                 </Text>
                 <VStack width={"100%"} gap={0} position={"relative"}>
                   <HStack
@@ -171,7 +171,7 @@ const Filter = observer(() => {
                   >
                     <Text
                       color={
-                        pageStore.selected_genre
+                        pageStore.selected_category
                           ? "rgba(248, 250, 252, 1)"
                           : "rgba(148, 163, 184, 1)"
                       }
@@ -179,8 +179,8 @@ const Filter = observer(() => {
                       fontWeight={"500"}
                       width={"max-content"}
                     >
-                      {pageStore.selected_genre
-                        ? pageStore.selected_genre
+                      {pageStore.selected_category
+                        ? pageStore.selected_category
                         : "Выберите категорию"}
                     </Text>
                     <Image
@@ -204,11 +204,11 @@ const Filter = observer(() => {
                     opacity={openCategory ? 1 : 0}
                     display={openCategory ? "flex" : "none"}
                   >
-                    {uniqueGenres?.map((item, index) => (
+                    {uniquecategorys?.map((item, index) => (
                       <Text
                         key={index}
                         color={
-                          pageStore.selected_genre == item
+                          pageStore.selected_category == item
                             ? "rgba(248, 250, 252, 1)"
                             : "rgba(148, 163, 184, 1)"
                         }
@@ -217,7 +217,7 @@ const Filter = observer(() => {
                         height={"28px"}
                         padding={"0 12px"}
                         bg={
-                          pageStore.selected_genre == item
+                          pageStore.selected_category == item
                             ? "rgba(0, 84, 87, 1)"
                             : null
                         }
@@ -225,7 +225,7 @@ const Filter = observer(() => {
                           color: "rgba(248, 250, 252, 1)",
                         }}
                         onClick={() => {
-                          pageStore.updateSelectedGenre(item);
+                          pageStore.updateSelectedcategory(item);
                           setOpenCategory(false);
                         }}
                       >

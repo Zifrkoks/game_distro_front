@@ -1,30 +1,29 @@
-import { Image, Input, InputGroup, InputLeftElement } from "@chakra-ui/react";
+import { Input, Button, HStack } from "@chakra-ui/react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import searchIcon from "./../images/search_icon.svg";
-import { useStores } from "../store/store_context";
-import { observer } from "mobx-react-lite";
+const SearchBar = () => {
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
-const SearchBar = observer(() => {
-  const { pageStore } = useStores();
+  const handleSearch = () => {
+    if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+  };
+
   return (
-    <InputGroup width={"100%"}>
-      <InputLeftElement>
-        <Image src={searchIcon} />
-      </InputLeftElement>
+    <HStack>
       <Input
-        fontFamily={"Inter"}
-        placeholder="Поиск по названию"
-        _placeholder={{ color: "rgba(148, 163, 184, 1)" }}
-        color={"rgba(248, 250, 252, 1)"}
-        fontSize={"16px"}
-        fontWeight={"500"}
-        border={"1px solid rgba(56, 72, 87, 1)"}
-        bg={"rgba(26, 32, 40, 1)"}
-        value={pageStore.search_bar}
-        onChange={(e) => pageStore.updateSearchBar(e.target.value)}
+        placeholder="Поиск..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+        bg="rgba(26, 32, 40, 1)"
+        borderColor="rgba(56, 72, 87, 1)"
+        color="white"
       />
-    </InputGroup>
+      <Button onClick={handleSearch}>Найти</Button>
+    </HStack>
   );
-});
+};
 
 export default SearchBar;

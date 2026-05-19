@@ -1,65 +1,38 @@
 import { createHashRouter, RouterProvider } from "react-router-dom";
 import { ChakraProvider } from "@chakra-ui/react";
-
 import RootStore from "./store/root_store";
 import { RootStoreContext } from "./store/store_context";
-
 import MainPage from "./pages/main_page";
-import ProductStatsPage from "./pages/product_stats_page";
+import ProductDetailPage from "./pages/product_detail_page";
+import SearchPage from "./pages/search_page";
+import SellerPanelPage from "./pages/seller_panel_page";
 import AuthPage from "./pages/auth_page";
-import BioPage from "./pages/bio_page";
-import theme from "./theme";
-import EditProfilePage from "./pages/edit_profile_page";
+import NewReleasesPage from "./pages/new_releases_page";
+import PopularPage from "./pages/popular_page";
+import UpcomingPage from "./pages/upcoming_page";
 import BuyPage from "./pages/buy_page";
-import RecomendationPage from "./pages/recomedenation_page";
 import PurchaseHistoryPage from "./pages/purchase_history_page";
-import RulesPage from "./pages/rules_page";
-
+import ProfilePage from "./pages/profile_page";
+import theme from "./theme";
 const router = createHashRouter([
-  {
-    path: "/",
-    element: <MainPage />,
-  },
-  {
-    path: "/auth",
-    element: <AuthPage />,
-  },
-  {
-    path: "/bio",
-    element: <BioPage />,
-  },
-  {
-    path: "/edit_profile",
-    element: <EditProfilePage />,
-  },
-  {
-    path: "/buy",
-    element: <BuyPage />,
-  },
-  {
-    path: "/recomendation",
-    element: <RecomendationPage />,
-  },
-  {
-    path: "/purchase_history",
-    element: <PurchaseHistoryPage />,
-  },
-  {
-    path: "/admin",
-    element: <ProductStatsPage/>
-  },
-  {
-    path: "/rules",
-    element: <RulesPage/>
-  }
+  { path: "/", element: <MainPage /> },
+  { path: "/product/:id", element: <ProductDetailPage /> },
+  { path: "/search", element: <SearchPage /> },
+  { path: "/admin", element: <SellerPanelPage /> },
+  { path: "/auth", element: <AuthPage /> },
+  { path: "/new-releases", element: <NewReleasesPage /> },
+  { path: "/popular", element: <PopularPage /> },
+  { path: "/upcoming", element: <UpcomingPage /> },
+  { path: "/buy", element: <BuyPage /> },
+  { path: "/purchase_history", element: <PurchaseHistoryPage /> },
+  { path: "/profile", element: <ProfilePage /> },
 ]);
 
 function App() {
-
   return (
     <RootStoreContext.Provider value={new RootStore()}>
       <ChakraProvider theme={theme}>
-        <RouterProvider router={router} />
+          <RouterProvider router={router} />
       </ChakraProvider>
     </RootStoreContext.Provider>
   );

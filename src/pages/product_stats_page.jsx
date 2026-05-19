@@ -84,7 +84,7 @@ const ProductStatsPage = observer(() => {
   return (
     <Box p={6} bg={pageBg} minH="100vh">
       <Heading mb={4} color={textColor}>
-        Статистика продаж игр
+        Статистика продаж товаров
       </Heading>
 
       <Flex gap={4} mb={6} flexWrap="wrap">

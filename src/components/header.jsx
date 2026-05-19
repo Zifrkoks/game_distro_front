@@ -1,137 +1,131 @@
-import { HStack, Image, Text, VStack } from "@chakra-ui/react";
-import { useNavigate } from "react-router-dom";
-
-import useWindowDimensions from "./windowDimensions";
-import Profile from "./profile";
-import Cart from "./cart";
-
-import logo from "./../images/logo.svg";
+import { HStack, Text, Button, Image, Badge, Box, IconButton } from "@chakra-ui/react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { useStores } from "../store/store_context";
+import logo from "../images/logo.svg";
+import Cart from "./cart";
+import { FiShoppingCart, FiUser, FiSearch, FiHome } from "react-icons/fi";
 
-const Header = observer(({ router, isBuy }) => {
+const Header = observer(() => {
+  const { userStore, pageStore } = useStores();
   const navigate = useNavigate();
-  const { width } = useWindowDimensions();
-  const { pageStore, userStore } = useStores();
+
+  const cartItemsCount = userStore.cart?.length || 0;
 
   return (
-    <VStack width={"100%"} gap={0} position={"fixed"} zIndex={1000}>
-      <HStack
-        background={"rgba(14, 18, 22, 1)"}
-        width={"100%"}
-        justify={"space-between"}
-        padding={"8px 32px"}
-        borderBottom={
-          (userStore.user_info?.is_seller && router != "login") ||
-          isBuy ||
-          router == "purchase"
-            ? "1px solid rgba(56, 72, 87, 1)"
-            : null
-        }
-      >
-        <Image
-          src={logo}
-          cursor={"pointer"}
-          onClick={() => {
-            navigate("/");
-            pageStore.updateOpenProfile(false);
-            pageStore.updateOpenCart(false);
-          }}
-        />
-        {router != "login" ? (
-          <HStack gap={"16px"}>
-            {!userStore.user_info?.is_seller && <Cart isBuy={isBuy} router/>}
-            {userStore.auth_token != "" && <Profile isBuy={isBuy} router/>}
+    <Box
+      position="fixed"
+      top={0}
+      left={0}
+      w="100%"
+      h="70px"
+      zIndex={1000}
+      bg="rgba(10,10,16,0.8)"
+      backdropFilter="blur(12px)"
+      borderBottom="1px solid rgba(255,255,255,0.05)"
+    >
+      <HStack h="100%" px={8} justify="space-between" maxW="1400px" mx="auto">
+        <RouterLink to="/">
+          <HStack spacing={2}>
+            <Text
+              fontSize="xl"
+              fontWeight="bold"
+              bgGradient="linear(135deg, #0284c7, #d946ef)"
+              bgClip="text"
+              display={{ base: "none", md: "block" }}
+            >
+              TechStore
+            </Text>
+          </HStack>
+        </RouterLink>
 
-            {userStore.auth_token == "" && (
-              <Text
-                color={"rgba(248, 250, 252, 1)"}
-                fontSize={"14px"}
-                fontWeight={"500"}
-                cursor={"pointer"}
-                _hover={{
-                  textDecoration: "underline",
-                }}
+        <HStack spacing={2}>
+          <IconButton
+            icon={<FiHome />}
+            variant="ghost"
+            color="white"
+            aria-label="Главная"
+            onClick={() => navigate("/")}
+          />
+          <IconButton
+            icon={<FiSearch />}
+            variant="ghost"
+            color="white"
+            aria-label="Поиск"
+            onClick={() => navigate("/search?q=")}
+          />
+          
+          {userStore.user_info?.is_seller && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/admin")}
+            >
+              Панель продавца
+            </Button>
+          )}
+
+          <Box position="relative">
+            <IconButton
+              icon={<FiShoppingCart />}
+              variant="ghost"
+              color="white"
+              aria-label="Корзина"
+              onClick={() => pageStore.updateOpenCart(!pageStore.is_open_cart)}
+            />
+            {cartItemsCount > 0 && (
+              <Badge
+                position="absolute"
+                top="-5px"
+                right="-5px"
+                bg="accent.500"
+                color="white"
+                borderRadius="full"
+                px={1.5}
+                fontSize="10px"
+              >
+                {cartItemsCount}
+              </Badge>
+            )}
+          </Box>
+
+          {!userStore.auth_token ? (
+            <Button variant="primary" size="sm" onClick={() => navigate("/auth")}>
+              Войти
+            </Button>
+          ) : (
+            <HStack spacing={3}>
+              <Box textAlign="right">
+                <Text color="white" fontSize="xs" opacity={0.7}>
+                  Баланс
+                </Text>
+                <Text color="brand.300" fontWeight="bold" fontSize="sm">
+                  {userStore.user_info?.balance || 0} ₽
+                </Text>
+              </Box>
+              <IconButton
+                icon={<FiUser />}
+                variant="secondary"
+                aria-label="Профиль"
+                onClick={() => navigate("/profile")}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                color="whiteAlpha.700"
                 onClick={() => {
-                  pageStore.updateOpenProfile(false);
-                  pageStore.updateOpenCart(false);
-                  navigate("/auth");
+                  userStore.logout();
+                  navigate("/");
                 }}
               >
-                Вход/регистрация
-              </Text>
-            )}
-          </HStack>
-        ) : null}
-      </HStack>
-      {router != "login" &&
-      router != "profile" &&
-      !userStore.user_info?.is_seller &&
-      router != "buy" &&
-      router != "purchase" ? (
-        <HStack
-          background={"rgba(26, 32, 40, 1)"}
-          height={"64px"}
-          overflow={"hidden"}
-          overflowX={"scroll"}
-          padding={"0 10px"}
-          width={"100%"}
-          fontSize={
-            width >= 1440 ? "24px" : ["12px", "14px", "18px", "20px", "22px"]
-          }
-          fontWeight={"600"}
-          spacing={0}
-          gap={
-            width >= 1440 ? "125px" : ["15px", "25px", "30px", "45px", "60px"]
-          }
-          justify={"center"}
-          borderBottom={"1px solid rgba(56, 72, 87, 1)"}
-          borderBottomEndRadius={"6px"}
-          borderBottomStartRadius={"6px"}
-          onClick={() => {
-            pageStore.updateOpenProfile(false);
-            pageStore.updateOpenCart(false);
-          }}
-        >
-          <Text
-            cursor={"pointer"}
-            color={
-              pageStore.selected_header[0] == 1
-                ? "rgba(112, 239, 222, 1)"
-                : "rgba(248, 250, 252, 1)"
-            }
-            _hover={{
-              color: "rgba(112, 239, 222, 1)",
-            }}
-            transition={"color 0.2s ease"}
-            onClick={() => {
-              pageStore.updateSelectedHeader([1, 0, 0, 0]);
-              navigate("/");
-            }}
-          >
-            Каталог
-          </Text>
-          <Text
-            cursor={"pointer"}
-            color={
-              pageStore.selected_header[2] == 1
-                ? "rgba(112, 239, 222, 1)"
-                : "rgba(248, 250, 252, 1)"
-            }
-            _hover={{
-              color: "rgba(112, 239, 222, 1)",
-            }}
-            transition={"color 0.2s ease"}
-            onClick={() => {
-              pageStore.updateSelectedHeader([0, 0, 1, 0])
-              navigate("/rules");
-            }}
-          >
-            Правила платформы
-          </Text>
+                Выйти
+              </Button>
+            </HStack>
+          )}
         </HStack>
-      ) : null}
-    </VStack>
+      </HStack>
+      <Cart />
+    </Box>
   );
 });
 

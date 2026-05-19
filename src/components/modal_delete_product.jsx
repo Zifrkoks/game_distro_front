@@ -82,7 +82,7 @@ const ModalDeleteProduct = observer(({ obj }) => {
               fontSize={"18px"}
               position={"relative"}
             >
-              Удалить игру?
+              Удалить товар?
             </Text>
             <HStack marginTop={"10px"}>
               <Button

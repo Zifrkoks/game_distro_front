@@ -12,248 +12,227 @@ import {
   Tr,
   useToast,
   VStack,
+  Box,
+  Heading,
+  Divider,
 } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
-import Header from "../components/header";
-import { useStores } from "../store/store_context";
-import Footer from "../components/footer";
-
-import windows from "./../images/windows_icon.svg";
-import mac from "./../images/apple_icon.svg";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Header from "../components/header";
+import Footer from "../components/footer";
+import { useStores } from "../store/store_context";
+import ModalIncreaseBalance from "../components/modal_increase_balance";
 
 const BuyPage = observer(() => {
-  const { pageStore, userStore } = useStores();
+  const { userStore, pageStore } = useStores();
   const navigate = useNavigate();
   const toast = useToast();
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const buy = async (price) => {
-    return await userStore.buy(price);
+  useEffect(() => {
+    if (userStore.auth_token) {
+      userStore.getCart(userStore.auth_token);
+    }
+  }, []);
+
+  const getSumCart = () => {
+    return userStore.cart.reduce((sum, obj) => sum + Number(obj?.price), 0);
   };
-  const handleBuy = async () => {
-    const response = await buy(
-      userStore.boughts.length > 0
-        ? pageStore.sum_cart_discount.toString()
-        : (Number(pageStore.sum_cart_discount) * 0.95).toString()
+
+  const getSumCartDiscount = () => {
+    return userStore.cart.reduce(
+      (sum, obj) => sum + Number(obj?.price) * (1 - Number(obj?.discount) / 100),
+      0
     );
-    if (response.ok) {
+  };
+
+  const sumCart = getSumCart();
+  const sumCartDiscount = getSumCartDiscount();
+  const isNewUser = userStore.boughts?.length === 0;
+  const finalPrice = isNewUser ? sumCartDiscount * 0.95 : sumCartDiscount;
+
+  const handleBuy = async () => {
+    if (userStore.cart.length === 0) {
+      toast({
+        title: "Корзина пуста",
+        status: "warning",
+        duration: 2000,
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+    const response = await userStore.buy(finalPrice.toString());
+
+    if (response?.ok) {
       const result = await response.json();
-      if (result.result == "money too small") {
+      if (result.result === "money too small") {
         toast({
           title: "Недостаточно средств",
           description: "Пополните баланс",
           status: "error",
-          duration: 2000,
+          duration: 3000,
           isClosable: true,
         });
       } else {
         toast({
-          title: "Успех",
+          title: "Успех!",
           description: "Покупка совершена",
           status: "success",
-          duration: 2000,
+          duration: 3000,
           isClosable: true,
         });
-        navigate("/");
+        await userStore.getCart(userStore.auth_token);
+        await userStore.getBought(userStore.auth_token);
+        await userStore.getMe(userStore.auth_token);
+        navigate("/purchase_history");
       }
     } else {
       toast({
         title: "Ошибка",
-        description: "Ошибка",
+        description: "Не удалось совершить покупку",
         status: "error",
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
       });
     }
+    setIsProcessing(false);
   };
+
+  if (!userStore.auth_token) {
+    return (
+      <VStack minH="100vh" bg="rgba(18,18,18,1)" justify="center">
+        <Text color="white">Пожалуйста, войдите в аккаунт</Text>
+        <Button onClick={() => navigate("/auth")} colorScheme="teal">
+          Войти
+        </Button>
+      </VStack>
+    );
+  }
 
   return (
     <VStack
       width={"100%"}
-      height={"auto"}
       minHeight={"100vh"}
       background={"rgba(18, 18, 18, 1)"}
-      margin={0}
-      padding={0}
       spacing={0}
-      overflow={"hidden"}
     >
-      <Header router={"buy"} isBuy={true} />
+      <Header />
+      
+      <Box width="100%" maxW="1200px" mt="80px" px={4} pb={8}>
+        <Heading color="white" mb={6}>Оформление заказа</Heading>
 
-      <HStack marginTop={"60px"}>
-        <Button
-          height={"40px"}
-          border={"1px solid rgba(56, 72, 87, 1)"}
-          bg={"rgba(26, 32, 40, 1)"}
-          borderRadius={"100px"}
-          padding={"0 16px"}
-          _hover={{
-            bg: "rgba(0, 84, 87, 1)",
-            border: "1px solid rgba(112, 239, 222, 1)",
-          }}
-          onClick={() => navigate("/")}
-        >
-          <Text
-            color={"rgba(248, 250, 252, 1)"}
-            fontSize={"16px"}
-            fontWeight={"500"}
-          >
-            Назад
-          </Text>
-        </Button>
-        <Button
-          height={"40px"}
-          border={"1px solid rgba(56, 72, 87, 1)"}
-          bg={"rgba(26, 32, 40, 1)"}
-          borderRadius={"100px"}
-          padding={"0 16px"}
-          _hover={{
-            bg: "rgba(0, 84, 87, 1)",
-            border: "1px solid rgba(112, 239, 222, 1)",
-          }}
-          onClick={async () => await handleBuy()}
-        >
-          <Text
-            color={"rgba(248, 250, 252, 1)"}
-            fontSize={"16px"}
-            fontWeight={"500"}
-          >
-            Купить
-          </Text>
-        </Button>
-      </HStack>
-      <Text
-        color={"white"}
-        marginTop={"10px"}
-        width={"100%"}
-        marginLeft={"40px"}
-      >
-        Сумма без учета скидок: {pageStore.sum_cart} ₽
-      </Text>
-      <Text
-        color={"white"}
-        marginTop={"4px"}
-        width={"100%"}
-        marginLeft={"40px"}
-      >
-        Сумма с учетом скидок: {pageStore.sum_cart_discount} ₽
-      </Text>
-      {userStore?.boughts > 0 && (
-        <Text
-          color={"white"}
-          marginTop={"4px"}
-          width={"100%"}
-          fontWeight={"600"}
-          marginLeft={"40px"}
-        >
-          Итого: {pageStore.sum_cart_discount} ₽
-        </Text>
-      )}
+        {userStore.cart.length === 0 ? (
+          <VStack spacing={4}>
+            <Text color="gray.400" fontSize="lg">Ваша корзина пуста</Text>
+            <Button onClick={() => navigate("/")} colorScheme="teal">
+              На главную
+            </Button>
+          </VStack>
+        ) : (
+          <>
+            <Table variant="unstyled" border="1px solid rgba(56,72,87,1)" borderRadius="lg" overflow="hidden">
+              <Thead bg="rgba(26,32,40,1)">
+                <Tr>
+                  <Th color="white">Товар</Th>
+                  <Th color="white">Категория</Th>
+                  <Th color="white">Цена</Th>
+                  <Th color="white">Скидка</Th>
+                  <Th color="white">Итого</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {userStore.cart.map((item, idx) => {
+                  const discountedPrice = item.price * (1 - item.discount / 100);
+                  return (
+                    <Tr key={idx} _hover={{ bg: "rgba(255,255,255,0.05)" }}>
+                      <Td color="white">
+                        <HStack spacing={3}>
+                          <Image
+                            src={`http://localhost:8013/${item.picture_url}`}
+                            boxSize="50px"
+                            objectFit="cover"
+                            borderRadius="md"
+                          />
+                          <Text>{item.name}</Text>
+                        </HStack>
+                      </Td>
+                      <Td color="gray.300">{item.genre}</Td>
+                      <Td color="white">{item.price} ₽</Td>
+                      <Td color="green.300">{item.discount}%</Td>
+                      <Td color="teal.300">{discountedPrice.toFixed(2)} ₽</Td>
+                    </Tr>
+                  );
+                })}
+              </Tbody>
+            </Table>
 
-      {userStore.boughts.length > 0 ? null : (
-        <>
-          <Text
-            color={"white"}
-            marginTop={"4px"}
-            width={"100%"}
-            marginLeft={"40px"}
-          >
-            Скидка новому пользователю: 5%
-          </Text>
-          <Text
-            color={"white"}
-            marginTop={"4px"}
-            width={"100%"}
-            fontWeight={"600"}
-            marginLeft={"40px"}
-          >
-            Итого: {parseInt(pageStore.sum_cart_discount * 0.95)} ₽
-          </Text>
-        </>
-      )}
+            <Divider my={6} borderColor="gray.600" />
 
-      <VStack
-        justify={"flex-start"}
-        align={"flex-start"}
-        gap={0}
-        width={"100%"}
-        overflow={"hidden"}
-        overflowX={"scroll"}
-        padding={"10px 20px"}
-      >
-        <Table width={"100%"} border={"2px solid rgba(56, 72, 87, 1)"}>
-          <Thead bg={"rgba(26, 32, 40, 1)"} borderBottom={"none"}>
-            <Tr>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Название</Text>
-              </Th>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Жанр</Text>
-              </Th>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Платформы</Text>
-              </Th>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Описание</Text>
-              </Th>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Цена</Text>
-              </Th>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Изображение</Text>
-              </Th>
-              <Th color={"rgba(248, 250, 252, 1)"}>
-                <Text>Дата выхода</Text>
-              </Th>
-            </Tr>
-          </Thead>
-          <Tbody>
-            {userStore.cart?.length != 0 &&
-              userStore.cart?.map((elem, index) => {
-                return (
-                  <Tr color={"rgba(248, 250, 252, 1)"} key={index}>
-                    <Td>
-                      <Text>{elem?.name}</Text>
-                    </Td>
-                    <Td>
-                      <Text>{elem?.genre}</Text>
-                    </Td>
-                    <Td>
-                    </Td>
-                    <Td width={"400px"}>
-                      <Textarea
-                        disabled={true}
-                        color={"white"}
-                        value={`${elem?.description}`}
-                      />
-                    </Td>
-                    <Td>
-                      <Text>
-                        {elem?.price == "0"
-                          ? "Бесплатно"
-                          : userStore.boughts?.length == 0
-                          ? `${parseInt(Number(elem?.price * 0.95))} ₽`
-                          : `${elem?.price} ₽`}
-                      </Text>
-                    </Td>
-                    <Td>
-                      <Image
-                        src={`http://212.41.9.251:8013/${elem?.picture_url}`}
-                        alt="Нет картинки"
-                        height={"80px"}
-                        borderRadius={"8px"}
-                      />
-                    </Td>
-                    <Td>
-                      <Text>{new Date(elem?.date).toLocaleDateString()}</Text>
-                    </Td>
-                  </Tr>
-                );
-              })}
-          </Tbody>
-        </Table>
-      </VStack>
-      <Footer/>
+            {userStore.user_info?.address && (
+            <Box bg="rgba(26,32,40,1)" p={4} borderRadius="lg" mb={6}>
+                <Text color="gray.400" fontSize="sm">Адрес доставки:</Text>
+                <Text color="white">{userStore.user_info?.address}</Text>
+            </Box>
+            )}
+            <VStack align="flex-end" spacing={3}>
+              <HStack justify="space-between" width="300px">
+                <Text color="gray.400">Сумма без скидок:</Text>
+                <Text color="white">{sumCart} ₽</Text>
+              </HStack>
+              <HStack justify="space-between" width="300px">
+                <Text color="gray.400">Сумма со скидками:</Text>
+                <Text color="white">{sumCartDiscount.toFixed(2)} ₽</Text>
+              </HStack>
+              {isNewUser && (
+                <HStack justify="space-between" width="300px">
+                  <Text color="gray.400">Скидка новому покупателю (5%):</Text>
+                  <Text color="green.300">-{(sumCartDiscount * 0.05).toFixed(2)} ₽</Text>
+                </HStack>
+              )}
+              <Divider width="300px" borderColor="gray.600" />
+              <HStack justify="space-between" width="300px">
+                <Text color="teal.300" fontWeight="bold" fontSize="lg">Итого к оплате:</Text>
+                <Text color="teal.300" fontWeight="bold" fontSize="lg">{finalPrice.toFixed(2)} ₽</Text>
+              </HStack>
+              <HStack justify="space-between" width="300px">
+                <Text color="gray.400">Ваш баланс:</Text>
+                <Text color={userStore.user_info?.balance >= finalPrice ? "green.300" : "red.300"}>
+                  {userStore.user_info?.balance || 0} ₽
+                </Text>
+              </HStack>
+            </VStack>
+
+            <HStack spacing={4} mt={8} justify="flex-end">
+              <ModalIncreaseBalance />
+              <Button
+                onClick={() => navigate("/")}
+                variant="outline"
+                colorScheme="gray"
+              >
+                Продолжить покупки
+              </Button>
+              <Button
+                onClick={handleBuy}
+                isLoading={isProcessing}
+                colorScheme="teal"
+                size="lg"
+                isDisabled={userStore.user_info?.balance < finalPrice}
+              >
+                Оплатить
+              </Button>
+            </HStack>
+
+            {userStore.user_info?.balance < finalPrice && (
+              <Text color="red.400" mt={4} textAlign="right">
+                Недостаточно средств. Пополните баланс.
+              </Text>
+            )}
+          </>
+        )}
+      </Box>
+      <Footer />
     </VStack>
   );
 });

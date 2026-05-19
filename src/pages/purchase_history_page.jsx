@@ -1,75 +1,115 @@
-import { Grid, GridItem, Text, VStack } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
+import {
+  VStack,
+  HStack,
+  Text,
+  SimpleGrid,
+  Box,
+  Image,
+  Button,
+  Spinner,
+  Heading,
+} from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
+import { useNavigate } from "react-router-dom";
 import Header from "../components/header";
-import ProductCard from "../components/product_card";
-import { useStores } from "../store/store_context";
-import useWindowDimensions from "../components/windowDimensions";
 import Footer from "../components/footer";
+import { useStores } from "../store/store_context";
 
 const PurchaseHistoryPage = observer(() => {
   const { userStore } = useStores();
-  const { width } = useWindowDimensions();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadHistory = async () => {
+      if (userStore.auth_token) {
+        await userStore.getBought(userStore.auth_token);
+      }
+      setLoading(false);
+    };
+    loadHistory();
+  }, []);
+
+  if (!userStore.auth_token) {
+    return (
+      <VStack minH="100vh" bg="rgba(18,18,18,1)" justify="center" spacing={4}>
+        <Text color="white">Пожалуйста, войдите в аккаунт</Text>
+        <Button onClick={() => navigate("/auth")} colorScheme="teal">
+          Войти
+        </Button>
+      </VStack>
+    );
+  }
+
   return (
     <VStack
       width={"100%"}
-      height={"auto"}
       minHeight={"100vh"}
       background={"rgba(18, 18, 18, 1)"}
-      margin={0}
-      padding={0}
       spacing={0}
-      position={"relative"}
-      overflow={"hidden"}
     >
-      <Header router={"purchase"} />
+      <Header />
+      
+      <Box width="100%" maxW="1200px" mt="80px" px={4} pb={8}>
+        <Heading color="white" mb={6}>История покупок</Heading>
 
-      <Text color={"white"} marginTop={"60px"} fontWeight={"600"}>
-        История покупок
-      </Text>
-
-      <VStack
-        justify={"flex-start"}
-        align={"flex-start"}
-        padding={
-          width >= 1440
-            ? "0 142px"
-            : ["0 10px", "0 15px", "0 20px", "0 25px", "0 30px"]
-        }
-        gap={0}
-        width={"100%"}
-      >
-        {userStore.boughts?.length != 0 ? (
-          <Grid
-            gridTemplateColumns={
-              width >= 1040
-                ? "1fr 1fr 1fr 1fr"
-                : width >= 715
-                ? "1fr 1fr 1fr"
-                : "1fr 1fr"
-            }
-            alignSelf={"center"}
-            gap={"10px"}
-            margin={"16px 0"}
-            width={"100%"}
-          >
-            {userStore.boughts?.map((item, index) => (
-              <GridItem key={index}>
-                <ProductCard obj={item} />
-              </GridItem>
-            ))}
-          </Grid>
+        {loading ? (
+          <Spinner color="white" size="xl" />
+        ) : userStore.boughts?.length === 0 ? (
+          <VStack spacing={4}>
+            <Text color="gray.400" fontSize="lg">Вы ещё ничего не покупали</Text>
+            <Button onClick={() => navigate("/")} colorScheme="teal">
+              На главную
+            </Button>
+          </VStack>
         ) : (
-          <Text
-            color={"white"}
-            width={"100%"}
-            textAlign={"center"}
-            marginTop={"10px"}
-          >
-            Вы ничего не покупали
-          </Text>
+          <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing={6}>
+            {userStore.boughts.map((product) => (
+              <Box
+                key={product.id}
+                bg="rgba(26,32,40,1)"
+                borderRadius="lg"
+                overflow="hidden"
+                transition="0.2s"
+                _hover={{ transform: "scale(1.02)" }}
+                cursor="pointer"
+                onClick={() => navigate(`/product/${product.id}`)}
+              >
+                <Image
+                  src={`http://localhost:8013/${product.picture_url}`}
+                  alt={product.name}
+                  h="180px"
+                  w="100%"
+                  objectFit="cover"
+                />
+                <VStack p={4} align="start" spacing={2}>
+                  <Text color="white" fontWeight="bold" fontSize="lg">
+                    {product.name}
+                  </Text>
+                  <Text color="gray.400" fontSize="sm">
+                    {product.genre}
+                  </Text>
+                  <HStack justify="space-between" w="100%">
+                    <Text color="teal.300" fontWeight="bold">
+                      {product.price} ₽
+                    </Text>
+                    {product.discount > 0 && (
+                      <Text color="green.300" fontSize="sm">
+                        -{product.discount}%
+                      </Text>
+                    )}
+                  </HStack>
+                  <Button size="sm" colorScheme="teal" w="100%" mt={2}>
+                    Ожидает доставки
+                  </Button>
+                </VStack>
+              </Box>
+            ))}
+          </SimpleGrid>
         )}
-      </VStack>
-      <Footer/>
+      </Box>
+      <Footer />
     </VStack>
   );
 });

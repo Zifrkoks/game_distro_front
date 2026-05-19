@@ -1,9 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-
 import App from "./App";
+import "./background.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-console.log("ProductStatsPage rendered");
-
 root.render(<App />);

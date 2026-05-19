@@ -28,13 +28,12 @@ const ModalAddProduct = observer(() => {
   const toast = useToast();
 
   const [file, setFile] = useState("");
-  const [bin, setBin] = useState("");
 
   const createProduct = async (
     auth_token,
     name,
     desc,
-    genre,
+    category,
     price,
     discount
   ) => {
@@ -42,7 +41,7 @@ const ModalAddProduct = observer(() => {
       auth_token,
       name,
       desc,
-      genre,
+      category,
       price,
       discount
     );
@@ -65,7 +64,7 @@ const ModalAddProduct = observer(() => {
       userStore.auth_token,
       values?.name,
       values?.description,
-      values?.genre.join(),
+      values?.category.join(),
       values?.price,
       values?.discount
     );
@@ -78,9 +77,7 @@ const ModalAddProduct = observer(() => {
         isClosable: true,
       });
       await addPhoto(result?.id, file[0]);
-      await addBin(result?.id, bin[0]);
       setFile("");
-      setBin("");
       onClose();
     } else {
       toast({
@@ -93,7 +90,6 @@ const ModalAddProduct = observer(() => {
     }
   };
 
-  console.log(bin);
 
   return (
     <>
@@ -116,7 +112,7 @@ const ModalAddProduct = observer(() => {
           fontSize={"16px"}
           fontWeight={"500"}
         >
-          Добавить игру
+          Добавить товар
         </Text>
       </Button>
       <Modal
@@ -140,16 +136,16 @@ const ModalAddProduct = observer(() => {
           <Formik
             initialValues={{
               name: "",
-              genre: [],
+              category: [],
               description: "",
               price: "",
               discount: "",
             }}
             validationSchema={Yup.object({
               name: Yup.string().required("Обязательное поле"),
-              genre: Yup.array()
+              category: Yup.array()
                 .required("Обязательное поле")
-                .min(1, "Выберите хотя бы один жанр"),
+                .min(1, "Выберите хотя бы одну категорию"),
               description: Yup.string().required("Обязательное поле"),
               price: Yup.number().required("Обязательное поле"),
               discount: Yup.number().required("Обязательное поле"),
@@ -199,20 +195,20 @@ const ModalAddProduct = observer(() => {
                       {errors.name}
                     </FormErrorMessage>
                   </FormControl>
-                  <FormControl isInvalid={errors.genre && touched.genre}>
+                  <FormControl isInvalid={errors.category && touched.category}>
                     <Text fontWeight={"500"} color={"rgba(248, 250, 252, 1)"}>
-                      Жанр
+                      Категория
                     </Text>
                     <CheckboxGroup
-                      onChange={(e) => setFieldValue("genre", e)}
-                      value={values?.genre}
+                      onChange={(e) => setFieldValue("category", e)}
+                      value={values?.category}
                     >
                       <VStack
                         align={"flex-start"}
                         color={"white"}
                         marginTop={"10px"}
                       >
-                        {pageStore.genre?.sort()?.map((item, index) => (
+                        {pageStore.category?.sort()?.map((item, index) => (
                           <Checkbox value={item} key={index}>
                             {item}
                           </Checkbox>
@@ -273,7 +269,7 @@ const ModalAddProduct = observer(() => {
                       {errors.price}
                     </FormErrorMessage>
                     <Text color={"white"} fontSize={"12px"} marginTop={"2px"}>
-                      Если игра бесплатная, то ставь 0
+                      Если товар бесплатный, то ставь 0
                     </Text>
                   </FormControl>
 

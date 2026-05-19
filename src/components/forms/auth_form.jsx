@@ -96,7 +96,7 @@ const AuthForm = observer(() => {
         duration: 2000,
         isClosable: true,
       });
-      navigate("/bio");
+      navigate("/");
     } else {
       toast({
         title: "Ошибка регистрации",

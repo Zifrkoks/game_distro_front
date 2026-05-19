@@ -103,7 +103,7 @@ const ModalProductCard = observer(({ isOpen, onOpen, onClose, obj = {} }) => {
   };
 
   const handleDownload = () => {
-    window.open(`http://212.41.9.251:8013/${obj?.bin_url}`, "_blank");
+    window.open(`http://localhost:8013/${obj?.bin_url}`, "_blank");
   };
 
   return (
@@ -128,7 +128,7 @@ const ModalProductCard = observer(({ isOpen, onOpen, onClose, obj = {} }) => {
         <ModalCloseButton color={"rgba(248, 250, 252, 1)"} />
         <VStack marginTop={"30px"} gap={0}>
           <Image
-            src={`http://212.41.9.251:8013/${obj?.picture_url}`}
+            src={`http://localhost:8013/${obj?.picture_url}`}
             borderRadius={"8px"}
           />
           <Stack
@@ -187,30 +187,9 @@ const ModalProductCard = observer(({ isOpen, onOpen, onClose, obj = {} }) => {
                 )}
               </HStack>
               <Button
-                borderLeft={"1px solid rgba(56, 72, 87, 1)"}
-                borderRadius={"8px"}
-                bg={"rgba(26, 32, 40, 1)"}
-                _hover={{
-                  bgColor: "rgba(0, 84, 87, 1)",
-                }}
-                height={"60px"}
-                padding={"0 10px"}
-                width={"40%"}
-                onClick={async () =>
-                  userStore.boughts?.find((item) => item?.id == obj?.id)
-                    ? handleDownload()
-                    : userStore.auth_token
-                    ? await handleCart()
-                    : handleToTempCart()
-                }
+                onClick={async () => (userStore.auth_token ? await handleCart() : handleToTempCart())}
               >
-                <Text color={"rgba(248, 250, 252, 1)"} fontWeight={"500"}>
-                  {userStore.boughts?.find((item) => item?.id == obj.id)
-                    ? "Скачать"
-                    : isInCart
-                    ? "Убрать"
-                    : "В корзину"}
-                </Text>
+                <Text>{isInCart ? "Убрать" : "В корзину"}</Text>
               </Button>
             </HStack>
           </Stack>
@@ -224,7 +203,7 @@ const ModalProductCard = observer(({ isOpen, onOpen, onClose, obj = {} }) => {
             overflowX={"scroll"}
             padding={"10px 0"}
           >
-            {obj?.genre?.split(",")?.map((item, index) => {
+            {obj?.category?.split(",")?.map((item, index) => {
               return (
                 <Stack
                   key={index}

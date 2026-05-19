@@ -9,7 +9,7 @@ class pageStore {
   all_products = [];
   user_info = {};
 
-  selected_genre = null;
+  selected_category = null;
   selected_producer = null;
   min_price = null;
   max_price = null;
@@ -23,15 +23,19 @@ class pageStore {
   sum_cart_discount = 0;
   sum_cart = 0;
 
-  genre = [
-    "комплектующие к пк",
-    "ноутбуки",
-    "аксессуары",
-    "периферийные устройства",
-    "телефоны",
-    "внешние аккумуляторы",
-    "адаптеры",
-  ];
+  category = [
+  "Процессоры",
+  "Видеокарты",
+  "Материнские платы",
+  "Оперативная память",
+  "SSD накопители",
+  "Жёсткие диски (HDD)",
+  "Блоки питания",
+  "Корпуса",
+  "Системы охлаждения",
+  "Звуковые карты",
+  "Сетевые адаптеры",
+];
 
   constructor() {
     makeAutoObservable(this);
@@ -46,8 +50,8 @@ class pageStore {
   updateOpenFilters = (new_filters) => {
     this.is_open_filters = new_filters;
   };
-  updateSelectedGenre = (new_genre) => {
-    this.selected_genre = new_genre;
+  updateSelectedcategory = (new_category) => {
+    this.selected_category = new_category;
   };
   updateSelectedProducer = (new_producer) => {
     this.selected_producer = new_producer;
@@ -72,7 +76,7 @@ class pageStore {
   };
 
   resetFilters = () => {
-    this.updateSelectedGenre(null);
+    this.updateSelectedcategory(null);
     this.updateSelectedProducer(null);
     this.updateMinPrice(null);
     this.updateMaxPrice(null);
@@ -101,7 +105,7 @@ class pageStore {
     auth_token,
     name,
     desc,
-    genre,
+    category,
     price,
     discount
   ) => {
@@ -115,7 +119,7 @@ class pageStore {
       body: JSON.stringify({
         name: name,
         description: desc,
-        genre: genre,
+        category: category,
         price: price,
         discount: discount,
       }),
@@ -154,7 +158,7 @@ class pageStore {
         name: values?.name,
         discount: values?.discount,
         description: values?.description,
-        genre: values?.genre.join(),
+        category: values?.category.join(),
         price: values?.price,
       }),
     });
